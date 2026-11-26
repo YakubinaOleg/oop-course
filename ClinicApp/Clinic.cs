@@ -26,6 +26,7 @@ namespace ClinicApp;
     public CsvImporter Importer { get; }
 
     public SessionManager Session { get; }
+    public PatientPassportWriter Passport { get; }
 
     public Clinic(string name)
     {
@@ -42,6 +43,7 @@ namespace ClinicApp;
         Exporter = new ClinicExporter(this);
         Importer = new CsvImporter();
         Session = new SessionManager();
+        Passport = new PatientPassportWriter(this);
         SubscribeEvents();
     }
 
@@ -54,6 +56,9 @@ namespace ClinicApp;
         Appointments.UrgentAppointmentBooked += Logger.OnUrgentAppointmentBooked;
         Billing.PaymentReceived += Logger.OnPaymentReceived;
         TreatmentPlans.PlanCompleted += Logger.OnPlanCompleted;
+        Patients.PatientAdded += Passport.OnPatientAdded;
+        Appointments.AppointmentCompleted += Passport.OnAppointmentCompleted;
+        TreatmentPlans.PlanCompleted += Passport.OnPlanCompleted;
     }
 
     
