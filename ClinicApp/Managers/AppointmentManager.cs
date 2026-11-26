@@ -1,6 +1,7 @@
 ﻿using ClinicApp.Enums;
 using ClinicApp.Interfaces;
 using ClinicApp.Models;
+using ClinicApp.Events;
 using System.Runtime.InteropServices;
 
 namespace ClinicApp.Managers;
@@ -11,10 +12,22 @@ public class AppointmentManager
     private readonly Appointment[] _appointments;
     private int _count;
 
+    public event EventHandler<AppointmentEventArgs>? AppointmentBooked;
+
     private readonly PatientManager _patients;
     private readonly DoctorManager _doctors;
 
     public int Count => _count;
+
+    private void OnAppointmentBooked(Appointment appointment)
+    {
+        AppointmentBooked?.Invoke(this, new AppointmentEventArgs(
+            appointment.Id,
+            appointment.PatientId,
+            appointment.DoctorId,
+            appointment.ScheduledAt,
+            appointment.Notes ?? ""));
+    }
 
     private bool AppointmentCr(int pId,int dId) {
         if (_count >= MaxAppointments)
@@ -72,6 +85,7 @@ public class AppointmentManager
             _count++;
 
             Console.WriteLine($"Створено запис [{newAppointment.Id}]: {newAppointment.GetDescription()} | Пацієнт ID: {patientId}, Лікар ID: {doctorId} о {scheduledAt:dd.MM.yyyy HH:mm}");
+            OnAppointmentBooked(newAppointment);
             return true;
         }
         return false;
@@ -90,6 +104,7 @@ public class AppointmentManager
         _count++;
 
         Console.WriteLine($"Створено терміновий запис [{newAppointment.Id}]: {newAppointment.GetDescription()} | Пацієнт ID: {patientId}, Лікар ID: {doctorId} о {scheduledAt:dd.MM.yyyy HH:mm}");
+        OnAppointmentBooked(newAppointment);
         return true;
     }
 
@@ -106,6 +121,7 @@ public class AppointmentManager
         _count++;
 
         Console.WriteLine($"Створено запис до спеціаліста [{newAppointment.Id}]: {newAppointment.GetDescription()} | Пацієнт ID: {patientId}, Лікар ID: {doctorId} о {scheduledAt:dd.MM.yyyy HH:mm}");
+        OnAppointmentBooked(newAppointment);
         return true;
     }
 

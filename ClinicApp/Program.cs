@@ -8,12 +8,14 @@ using ClinicApp.Models;
 using ClinicApp.Utils;
 using System.Globalization;
 using System.Reflection;
+using ClinicApp.Events;
 
 Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 Clinic clinic = new Clinic("Медична Клініка");
+clinic.Appointments.AppointmentBooked += OnAppointmentBookedConsole;
 
 clinic.Patients.Add(new Patient("Олександр", "Коваленко", new DateTime(1990, 5, 14), BloodType.APositive, "0971112233", "kovalenko@gmail.com"));
 clinic.Patients.Add(new Patient("Марія", "Шевченко", new DateTime(2003, 11, 28), BloodType.ONegative, "0504445566", "m.shevchenko@gmail.com"));
@@ -141,6 +143,11 @@ static void ShowMainMenu(Clinic clinic)
                 break;
         }
     }
+}
+
+static void OnAppointmentBookedConsole(object? sender, AppointmentEventArgs e)
+{
+    Console.WriteLine($"[EVENT] Запис #{e.AppointmentId} створено: пацієнт #{e.PatientId} → лікар #{e.DoctorId}, {e.ScheduledAt:dd.MM.yyyy HH:mm}");
 }
 
 static void FilesMenu(Clinic clinic)
