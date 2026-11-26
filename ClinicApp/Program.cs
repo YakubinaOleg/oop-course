@@ -127,6 +127,9 @@ static void ShowMainMenu(Clinic clinic)
                 break;
 
             case "0":
+                clinic.Tracker.PrintSummary();
+                clinic.Tracker.SaveSummary();
+
                 Console.Write("Зберегти сесію? (y/n): ");
                 string saveAnswer = (Console.ReadLine() ?? "").Trim().ToLower();
                 if (saveAnswer == "y")
@@ -137,7 +140,6 @@ static void ShowMainMenu(Clinic clinic)
                 }
                 Console.WriteLine("Завершення роботи програми...");
                 return;
-
             default:
                 Console.WriteLine("Невірний вибір! Спробуйте ще раз.");
                 break;
