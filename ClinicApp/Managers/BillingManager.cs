@@ -1,11 +1,16 @@
-﻿using ClinicApp.Interfaces;
+﻿using ClinicApp.Events;
+using ClinicApp.Interfaces;
 using ClinicApp.Models;
 
 namespace ClinicApp.Managers
 {
     public class BillingManager
     {
+        public event EventHandler<PaymentEventArgs>? PaymentReceived;
         private readonly AppointmentManager _appointmentManager; 
+
+
+
         public BillingManager(AppointmentManager ap)
         {
             _appointmentManager = ap;
@@ -98,11 +103,13 @@ namespace ClinicApp.Managers
                     if (all[i].IsPaid || all[i].IsCancelled)
                         return false;
 
+                    decimal amount = all[i].GetCost();
                     all[i].MarkPaid();
+                    PaymentReceived?.Invoke(this, new PaymentEventArgs(appointmentId, amount));
                     return true;
                 }
             }
-            return false; 
+            return false;
         }
 
         public void DisplayUnpaid(IPayable[] items)

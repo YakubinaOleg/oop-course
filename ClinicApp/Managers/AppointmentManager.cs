@@ -13,6 +13,9 @@ public class AppointmentManager
     private int _count;
 
     public event EventHandler<AppointmentEventArgs>? AppointmentBooked;
+    public event EventHandler<AppointmentEventArgs>? AppointmentCancelled;
+    public event EventHandler<AppointmentEventArgs>? AppointmentCompleted;
+    public event EventHandler<AppointmentEventArgs>? UrgentAppointmentBooked;
 
     private readonly PatientManager _patients;
     private readonly DoctorManager _doctors;
@@ -27,6 +30,12 @@ public class AppointmentManager
             appointment.DoctorId,
             appointment.ScheduledAt,
             appointment.Notes ?? ""));
+    }
+
+
+    private static AppointmentEventArgs BuildArgs(Appointment a)
+    {
+        return new AppointmentEventArgs(a.Id, a.PatientId, a.DoctorId, a.ScheduledAt, a.Notes ?? "");
     }
 
     private bool AppointmentCr(int pId,int dId) {
@@ -105,6 +114,8 @@ public class AppointmentManager
 
         Console.WriteLine($"Створено терміновий запис [{newAppointment.Id}]: {newAppointment.GetDescription()} | Пацієнт ID: {patientId}, Лікар ID: {doctorId} о {scheduledAt:dd.MM.yyyy HH:mm}");
         OnAppointmentBooked(newAppointment);
+        OnAppointmentBooked(newAppointment);
+        UrgentAppointmentBooked?.Invoke(this, BuildArgs(newAppointment));
         return true;
     }
 
@@ -139,6 +150,7 @@ public class AppointmentManager
         if (success)
         {
             Console.WriteLine($"[Успіх] Запис [{id}] успішно скасовано.");
+            AppointmentCancelled?.Invoke(this, BuildArgs(App));
         }
         else
         {
@@ -160,6 +172,7 @@ public class AppointmentManager
         if (success)
         {
             Console.WriteLine($"Запис [{id}] завершено.");
+            AppointmentCompleted?.Invoke(this, BuildArgs(app));
         }
         else
         {
@@ -325,7 +338,7 @@ public class AppointmentManager
         return arr;
     }
 
-    public static int CancelAll(ICancellable[] items, string reason = "")
+    public int CancelAll(ICancellable[] items, string reason = "")
     {
         int cancelledCount = 0;
         foreach (var item in items)
@@ -333,6 +346,8 @@ public class AppointmentManager
             if (item.Cancel(reason))
             {
                 cancelledCount++;
+                if (item is Appointment appointment)
+                    AppointmentCancelled?.Invoke(this, BuildArgs(appointment));
             }
         }
         return cancelledCount;

@@ -273,7 +273,7 @@ static void ShowTreatmentPlansMenu(Clinic clinic)
 
                 bool ok;
                 if (choice == "4") ok = plan.Activate();
-                else if (choice == "5") ok = plan.Complete();
+                else if (choice == "5") ok = clinic.TreatmentPlans.Complete(planId);
                 else ok = plan.Cancel();
 
                 Console.WriteLine(ok
@@ -541,12 +541,10 @@ static void ShowBillingsMenu(Clinic clinic)
                     if (clinic.Billing.PayAppointment(appointmentId))
                     {
                         Console.WriteLine($"Запис [{appointmentId}] оплачено.");
-                        clinic.Logger.LogInfo($"Запис #{appointmentId} оплачено");
                     }
                     else
                     {
                         Console.WriteLine("Не вдалося оплатити: запис не знайдено, вже оплачено або скасовано.");
-                        clinic.Logger.LogWarning($"Не вдалося оплатити запис #{appointmentId}");
                     }
                 }
                 else
@@ -890,7 +888,6 @@ static void ShowPatientMenu(Clinic clinic)
 
                     Patient newPatient = new Patient(firstName, lastName, birthDate, bloodType, phone, email);
                     clinic.Patients.Add(newPatient);
-                    clinic.Logger.LogInfo($"Додано пацієнта: {firstName} {lastName}");
                 }
                 catch (ArgumentOutOfRangeException ex)
                 {
@@ -1201,7 +1198,6 @@ static void ShowAppointmentMenu(Clinic clinic)
                     int duration = string.IsNullOrWhiteSpace(durInput) ? 30 : int.Parse(durInput);
 
                     clinic.Appointments.Book(pId, dId, dt, duration);
-                    clinic.Logger.LogInfo($"Запис створено: пацієнт #{pId} → лікар #{dId}, {dt:yyyy-MM-dd HH:mm}");
                 }
                 catch (ArgumentOutOfRangeException ex)
                 {
@@ -1228,10 +1224,6 @@ static void ShowAppointmentMenu(Clinic clinic)
                 string reason = Console.ReadLine()!;
 
                 clinic.Appointments.Cancel(cancelId, reason);
-                if (clinic.Appointments.Cancel(cancelId, reason))
-                    clinic.Logger.LogInfo($"Запис #{cancelId} скасовано: {reason}");
-                else
-                    clinic.Logger.LogWarning($"Не вдалося скасувати запис #{cancelId}");
                 break;
 
             case "3":
@@ -1239,10 +1231,6 @@ static void ShowAppointmentMenu(Clinic clinic)
                 int completeId = int.Parse(Console.ReadLine()!);
 
                 clinic.Appointments.Complete(completeId);
-                if (clinic.Appointments.Complete(completeId))
-                    clinic.Logger.LogInfo($"Запис #{completeId} завершено");
-                else
-                    clinic.Logger.LogWarning($"Не вдалося завершити запис #{completeId}");
                 break;
 
             case "4":
@@ -1283,9 +1271,8 @@ static void ShowAppointmentMenu(Clinic clinic)
                     if (string.IsNullOrWhiteSpace(Reason)) Reason = "Без причини";
 
                     var patientAppointments = clinic.Appointments.GetByPatient(patientIdForCancel);
-                    int canceledCount = AppointmentManager.CancelAll(patientAppointments, Reason);
+                    int canceledCount = clinic.Appointments.CancelAll(patientAppointments, Reason);
                     Console.WriteLine($"Скасовано записів: {canceledCount}");
-                    clinic.Logger.LogInfo($"Скасовано записів пацієнта #{patientIdForCancel}: {canceledCount}");
                 }
                 break;
 
