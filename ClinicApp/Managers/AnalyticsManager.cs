@@ -1,4 +1,5 @@
-﻿using ClinicApp.Models;
+﻿using System.Linq;
+using ClinicApp.Models;
 
 namespace ClinicApp.Managers;
 
@@ -17,59 +18,35 @@ public class AnalyticsManager
 
     public IEnumerable<DoctorStats> ComputeDoctorStats()
     {
-        Doctor[] doctors = _doctors.GetAll();
         Appointment[] appointments = _appointments.GetAll();
 
-        for (int i = 0; i < doctors.Length; i++)
+        return _doctors.GetAll().Select(d =>
         {
-            Doctor doctor = doctors[i];
+            Appointment[] mine = appointments.Where(a => a.DoctorId == d.Id).ToArray();
 
-            int count = 0;
-            decimal total = 0m;
-            DateTime last = DateTime.MinValue;
-
-            for (int j = 0; j < appointments.Length; j++)
-            {
-                if (appointments[j].DoctorId == doctor.Id)
-                {
-                    count++;
-                    total += appointments[j].GetCost();
-                    if (appointments[j].ScheduledAt > last)
-                    {
-                        last = appointments[j].ScheduledAt;
-                    }
-                }
-            }
-            yield return new DoctorStats(doctor.Id, doctor.FullName, count, total, last);
-        }
+            return new DoctorStats(
+                d.Id,
+                d.FullName,
+                mine.Count(),
+                mine.Sum(a => a.GetCost()),
+                mine.Any() ? mine.Max(a => a.ScheduledAt) : DateTime.MinValue);
+        });
     }
 
     public IEnumerable<PatientStats> ComputePatientStats()
     {
-        Patient[] patients = _patients.GetAll();
         Appointment[] appointments = _appointments.GetAll();
 
-        for (int i = 0; i < patients.Length; i++)
+        return _patients.GetAll().Select(p =>
         {
-            Patient patient = patients[i];
+            Appointment[] mine = appointments.Where(a => a.PatientId == p.Id).ToArray();
 
-            int count = 0;
-            decimal total = 0m;
-            DateTime last = DateTime.MinValue;
-
-            for (int j = 0; j < appointments.Length; j++)
-            {
-                if (appointments[j].PatientId == patient.Id)
-                {
-                    count++;
-                    total += appointments[j].GetCost();
-                    if (appointments[j].ScheduledAt > last)
-                    {
-                        last = appointments[j].ScheduledAt;
-                    }
-                }
-            }
-            yield return new PatientStats(patient.Id, patient.FullName, count, total, last);
-        }
+            return new PatientStats(
+                p.Id,
+                p.FullName,
+                mine.Count(),
+                mine.Sum(a => a.GetCost()),
+                mine.Any() ? mine.Max(a => a.ScheduledAt) : DateTime.MinValue);
+        });
     }
 }

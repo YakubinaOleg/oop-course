@@ -76,6 +76,7 @@ static void ShowMainMenu(Clinic clinic)
         Console.WriteLine("│ 8. Аналітика      — статистика, рейтинги     │");
         Console.WriteLine("│ 9. Плани          — рефлексія, атрибути      │");
         Console.WriteLine("│ 10. Файли         — журнал, очищення         │");
+        Console.WriteLine("│ 11. Звіти         — звіти, статистика        │");
         Console.WriteLine("│ 0. Вийти                                     │");
         Console.WriteLine("└──────────────────────────────────────────────┘");
         Console.Write("Оберіть розділ: ");
@@ -124,6 +125,10 @@ static void ShowMainMenu(Clinic clinic)
                 FilesMenu(clinic);
                 break;
 
+            case "11":
+                ReportsMenu(clinic);
+                break;
+
             case "0":
                 Console.Write("Зберегти сесію? (y/n): ");
                 string saveAnswer = (Console.ReadLine() ?? "").Trim().ToLower();
@@ -134,6 +139,96 @@ static void ShowMainMenu(Clinic clinic)
                     clinic.Logger.LogInfo("Сесію збережено");
                 }
                 Console.WriteLine("Завершення роботи програми...");
+                return;
+
+            default:
+                Console.WriteLine("Невірний вибір! Спробуйте ще раз.");
+                break;
+        }
+    }
+}
+
+static void ReportsMenu(Clinic clinic)
+{
+    while (true)
+    {
+        Console.WriteLine("\n── Звіти ──────────────────");
+        Console.WriteLine("  1. Спеціальності");
+        Console.WriteLine("  2. Найзавантаженіший лікар");
+        Console.WriteLine("  3. Пацієнти з кількома візитами");
+        Console.WriteLine("  4. Топ-3 лікарів за виручкою");
+        Console.WriteLine("  5. Чи є термінові записи");
+        Console.WriteLine("  6. Активні спеціальності");
+        Console.WriteLine("  7. Виручка по місяцях");
+        Console.WriteLine("  0. Назад");
+        Console.Write("Оберіть: ");
+
+        string choice = Console.ReadLine() ?? "";
+
+        switch (choice)
+        {
+            case "1":
+                foreach (SpecialityReport report in clinic.Reports.GetSpecialityStats())
+                {
+                    Console.WriteLine(report);
+                }
+                break;
+
+            case "2":
+                string? busiest = clinic.Reports.FindBusiestDoctorName();
+                Console.WriteLine(busiest ?? "Немає лікарів");
+                break;
+
+            case "3":
+                Console.Write("Мінімальна кількість візитів: ");
+                if (int.TryParse(Console.ReadLine(), out int minVisits))
+                {
+                    int number = 1;
+                    foreach (string name in clinic.Reports.GetPatientsWithMultipleVisits(minVisits))
+                    {
+                        Console.WriteLine($"  {number}. {name}");
+                        number++;
+                    }
+                    if (number == 1)
+                    {
+                        Console.WriteLine("Таких пацієнтів немає.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Помилка: введено некоректне число!");
+                }
+                break;
+
+            case "4":
+                int place = 1;
+                foreach (DoctorStats stats in clinic.Reports.GetTopEarners(3))
+                {
+                    Console.WriteLine($"  {place}. {stats.FullName} — {stats.TotalRevenue:F2} грн");
+                    place++;
+                }
+                break;
+
+            case "5":
+                Console.WriteLine(clinic.Reports.HasAnyUrgentAppointments() ? "Так" : "Ні");
+                break;
+
+            case "6":
+                foreach (Speciality speciality in clinic.Reports.GetActiveSpecialities())
+                {
+                    Console.WriteLine($"  {ClinicFormatter.FormatSpeciality(speciality)}");
+                }
+                break;
+
+            case "7":
+                Console.WriteLine("GetMonthlyRevenue():");
+                foreach (var month in clinic.Reports.GetMonthlyRevenue())
+                {
+                    Console.WriteLine($"{month.Year}/{month.Month.ToString("D2")} — {month.Total:F2} грн");
+                }
+                break;
+
+            case "0":
                 return;
 
             default:

@@ -27,6 +27,8 @@ namespace ClinicApp;
 
     public SessionManager Session { get; }
 
+    public ReportManager Reports { get; }
+
     public Clinic(string name)
     {
         Name = name;
@@ -42,6 +44,7 @@ namespace ClinicApp;
         Exporter = new ClinicExporter(this);
         Importer = new CsvImporter();
         Session = new SessionManager();
+        Reports = new ReportManager(Appointments, Doctors, Patients);
     }
 
     public void DisplaySchedule(DateTime date)
