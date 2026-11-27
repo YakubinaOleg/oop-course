@@ -29,6 +29,8 @@ namespace ClinicApp;
 
     public ReportManager Reports { get; }
 
+    public AppointmentPipeline Pipeline { get; }
+
     public Clinic(string name)
     {
         Name = name;
@@ -45,6 +47,7 @@ namespace ClinicApp;
         Importer = new CsvImporter();
         Session = new SessionManager();
         Reports = new ReportManager(Appointments, Doctors, Patients);
+        Pipeline = new AppointmentPipeline();
     }
 
     public void DisplaySchedule(DateTime date)
